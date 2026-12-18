@@ -24,10 +24,10 @@ Build and run as a containerized HTTP service:
 docker compose up -d
 ```
 
-This starts the server on port 8004 (configurable via `PORT` env var). The endpoint becomes:
+This starts the server on the configured port (set via `PORT` env var or `.env` file). The endpoint becomes:
 
 ```
-http://<host>:8004/mcp/<MCP_PATH_TOKEN>
+http://<host>:<PORT>/mcp/<MCP_PATH_TOKEN>
 ```
 
 Where `MCP_PATH_TOKEN` is set in your environment (default: `prisjakt-no-price-check`).
@@ -35,13 +35,13 @@ Where `MCP_PATH_TOKEN` is set in your environment (default: `prisjakt-no-price-c
 For OpenCode integration, register locally per-repo:
 
 ```sh
-opencode mcp add prisjakt --url http://localhost:8004/mcp/prisjakt-no-price-check
+opencode mcp add prisjakt --url http://localhost:<PORT>/mcp/prisjakt-no-price-check
 ```
 
 Or globally:
 
 ```sh
-opencode mcp add prisjakt --global --url http://localhost:8004/mcp/prisjakt-no-price-check
+opencode mcp add prisjakt --global --url http://localhost:<PORT>/mcp/prisjakt-no-price-check
 ```
 
 ### Stdio Mode (local development / Claude Desktop)

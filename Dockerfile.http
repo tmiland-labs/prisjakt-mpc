@@ -1,7 +1,7 @@
 # HTTP MCP server for Prisjakt price comparison
 # Build: docker build -f Dockerfile.http -t prisjakt-mcp:http .
-# Run: docker run -d --name prisjakt-mcp -p 192.168.1.9:8002:8002 \
-#        -e PORT=8002 -e MCP_PATH_TOKEN=your-token prisjakt-mcp:http
+# Run: docker run -d --name prisjakt-mcp -p <HOST_IP>:<PORT>:<PORT> \
+#        -e PORT=<PORT> -e MCP_PATH_TOKEN=your-token prisjakt-mcp:http
 
 FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /src

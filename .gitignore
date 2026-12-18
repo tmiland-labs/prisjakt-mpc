@@ -3,3 +3,5 @@ node_modules/
 .dev.vars
 dist/
 *-debug.log
+opencode.json
+.env
