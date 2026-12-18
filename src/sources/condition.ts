@@ -1,6 +1,6 @@
-// Second-hand detection and lowest prices for the sources. Second-hand listings are told apart by
-// the store's own title or by the store being a second-hand marketplace: used where a site gives no
-// condition (PriceRunner's UNKNOWN rows, Prisjakt's price-history items) and over a site's NEW label,
+// Second-hand detection and lowest prices for the source. Second-hand listings are told apart by
+// the store's own title or by the store being a second-hand marketplace: used where the site gives no
+// condition (Prisjakt's price-history items) and over the site's NEW label,
 // since stores list "Apple Refurbished iPhone …" as new.
 
 import type { Offer } from "../types.js";

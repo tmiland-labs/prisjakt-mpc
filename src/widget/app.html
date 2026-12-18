@@ -306,8 +306,8 @@ span.lnk, span.st { color: var(--muted); }
     return a;
   }
 
-  const SITES = { prisjakt: { label: "Prisjakt", short: "PJ", cls: "pj" }, pricerunner: { label: "PriceRunner", short: "PR", cls: "pr" } };
-  const SITE_ORDER = ["prisjakt", "pricerunner"];
+  const SITES = { prisjakt: { label: "Prisjakt", short: "PJ", cls: "pj" } };
+  const SITE_ORDER = ["prisjakt"];
   function siteBadge(id, title) {
     const s = SITES[id];
     if (!s) return null;

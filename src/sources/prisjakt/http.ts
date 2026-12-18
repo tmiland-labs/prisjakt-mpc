@@ -1,9 +1,9 @@
-// HTTP access to prisjakt.nu's own frontend endpoints: the public GraphQL endpoint and the
+// HTTP access to prisjakt.no's own frontend endpoints: the public GraphQL endpoint and the
 // Next.js API routes the product page calls (offer list, price history). Never the shop redirects.
 
 import { SourceError } from "../../types.js";
 
-export const SITE = "https://www.prisjakt.nu";
+export const SITE = "https://www.prisjakt.no";
 
 const HEADERS = {
   "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36",

@@ -1,4 +1,4 @@
-// Stateless MCP server (Streamable HTTP, JSON responses) for Prisjakt and PriceRunner price comparison.
+// Stateless MCP server (Streamable HTTP, JSON responses) for Prisjakt price comparison.
 // The endpoint lives at /mcp/<MCP_PATH_TOKEN>: ChatGPT's custom MCP connector offers only OAuth or no auth,
 // so the unguessable path is the access control; everything else is a cheap 404.
 

@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.idoo/billigast-mcp",
   "title": "Billigast",
-  "description": "Billigast, Swedish for \"cheapest\": the cheapest store for a product on Prisjakt and PriceRunner.",
+  "description": "Billigast, Swedish for \"cheapest\": the cheapest store for a product on Prisjakt.no.",
   "repository": {
     "url": "https://github.com/idoo/billigast-mcp",
     "source": "github"

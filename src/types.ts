@@ -2,7 +2,7 @@
 // merge them into SearchResult / CompareResult, which are also the widget's structuredContent.
 // All prices are SEK including VAT, as plain numbers.
 
-export type SourceId = "prisjakt" | "pricerunner";
+export type SourceId = "prisjakt";
 
 export interface Rating {
   score: number;
@@ -30,7 +30,7 @@ export interface ProductHit {
   offer_count: number | null;
   /** User reviews of the product, when listed. */
   rating: Rating | null;
-  /** EAN/GTIN codes when the site exposes them, else []. Prisjakt lists one per colour of a model; PriceRunner none, but its search finds a listing by one. */
+  /** EAN/GTIN codes when the site exposes them, else []. */
   gtin: string[];
 }
 
@@ -87,7 +87,7 @@ export interface SearchOptions {
 
 export interface Source {
   id: SourceId;
-  /** "Prisjakt" / "PriceRunner" */
+  /** Source label */
   label: string;
   search(query: string, opts: SearchOptions): Promise<ProductHit[]>;
   product(id: string): Promise<ProductDetail>;
@@ -122,7 +122,7 @@ export interface SourceListing {
 export type MatchKind = "gtin" | "name" | null;
 
 export interface MergedProduct {
-  /** Pass to compare: "prisjakt:123", "pricerunner:456" or "prisjakt:123+pricerunner:456". */
+  /** Pass to compare: "prisjakt:123". */
   key: string;
   name: string;
   brand: string | null;
@@ -183,7 +183,7 @@ export interface CompareResult {
   /** Cheapest used or refurbished offer, reported even when include_used is false. */
   cheapest_secondhand: MergedOffer | null;
   history: PriceHistory | null;
-  /** One sentence on where Prisjakt's lowest new price sits against Prisjakt's history, noting when a cheaper offer is listed only on PriceRunner. */
+  /** One sentence on where the lowest new price sits against the price history. */
   verdict: string | null;
   errors: SourceFailure[];
 }

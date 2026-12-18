@@ -5,7 +5,7 @@
 export const NON_LATIN_LETTER = /(?!\p{Script=Latin})\p{L}/u;
 
 export const LANGUAGE_ERROR =
-  "Prisjakt and PriceRunner are Swedish: write the query in Swedish or English (стиральная машина → tvättmaskin, наушники → hörlurar), brand and model in Latin letters.";
+  "Prisjakt is Swedish: write the query in Swedish or English (стиральная машина → tvättmaskin, наушники → hörlurar), brand and model in Latin letters.";
 
 /** "205/55r16", "205/55-R16", "205/55 r 16" → "205/55 R16", as the sites' product names write it. */
 export function normalizeTyreSizes(query: string): string {

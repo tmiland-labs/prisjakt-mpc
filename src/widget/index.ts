@@ -4,7 +4,7 @@ import html from "./app.html";
 // Hosts cache templates by URI: bump the version whenever app.html changes.
 export const WIDGET_URI = "ui://billigast/widget-v2.html";
 
-/** Product image hosts the sources return: PriceRunner (owp.klarna.com) and Prisjakt (the other two). */
+/** Product image hosts the source returns; kept verbatim from upstream for safety. */
 const IMAGE_ORIGINS = ["https://owp.klarna.com", "https://pricespy-75b8.kxcdn.com", "https://media.pji.nu"];
 
 /** Spread into `_meta` of the search and compare tools. MCP Apps key plus the ChatGPT compatibility aliases. */
@@ -20,7 +20,7 @@ export function registerWidget(server: McpServer): void {
     WIDGET_URI,
     {
       title: "Billigast",
-      description: "Product search across Prisjakt and PriceRunner, and store price comparisons with price history.",
+      description: "Product search on Prisjakt.no and store price comparisons with price history.",
       mimeType: "text/html;profile=mcp-app",
     },
     async () => ({
@@ -33,7 +33,7 @@ export function registerWidget(server: McpServer): void {
             ui: { prefersBorder: true, csp: { resourceDomains: IMAGE_ORIGINS, connectDomains: [] } },
             "openai/widgetPrefersBorder": true,
             "openai/widgetDescription":
-              "Shows products found on Prisjakt and PriceRunner with each site's lowest price, and a store-by-store price table with price history for one product.",
+              "Shows products found on Prisjakt.no with the lowest price, and a store-by-store price table with price history for one product.",
             "openai/widgetCSP": { resource_domains: IMAGE_ORIGINS, connect_domains: [] },
           },
         },

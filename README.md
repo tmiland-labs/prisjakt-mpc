@@ -1,6 +1,6 @@
 # Billigast
 
-*Billigast* is Swedish for "cheapest". Prisjakt and PriceRunner each know stores the other one doesn't, so this MCP server checks both. When the same product is on both sites you get one row with every Swedish store's price, cheapest first, and Prisjakt's price history underneath.
+*Billigast* is Swedish for "cheapest". This MCP server queries Prisjakt.no (the Norwegian variant of the Swedish price comparison site) to find where products are cheapest. Prices come in SEK incl. VAT, and the site provides price history showing how prices move over time.
 
 Read-only. No accounts or API keys.
 
@@ -9,8 +9,8 @@ Read-only. No accounts or API keys.
 
 ## Tools
 
-- `search` finds a product on both sites and ties the two listings together by EAN when Prisjakt has one, otherwise by the model words. It won't lump a 128 GB phone in with the 256 GB one, or Pro with Pro Max. PriceRunner keeps a page per colour; those fold into one row with the cheapest colour.
-- `compare` takes a search key, a Prisjakt or PriceRunner link or just a name, and lists every store. It tells you how far today's price is from the 90-day low too.
+- `search` finds products on Prisjakt.no. It won't lump a 128 GB phone in with the 256 GB one, or Pro with Pro Max — variants stay separate.
+- `compare` takes a search key, a Prisjakt.no product link or just a name, and lists every store's offer. It tells you how far today's price is from the 90-day low too.
 
 In ChatGPT both show a small card view.
 
@@ -52,6 +52,6 @@ Anything else on that host gets a 404, so the token works as a password. In Chat
 
 ## Caveats
 
-Neither site has a public API. It calls the JSON endpoints their own pages use and skips whatever robots.txt disallows, PriceRunner's price history included, which is why history is Prisjakt only. When one of them changes something, that half breaks until someone fixes it.
+Prisjakt.no has no public API. It calls the JSON endpoints the site's own pages use and skips whatever robots.txt disallows. When the site changes something internally, this breaks until someone fixes it.
 
-Not affiliated with Prisjakt or PriceRunner. [MIT](LICENSE).
+Not affiliated with Prisjakt. [MIT](LICENSE).

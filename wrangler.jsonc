@@ -5,7 +5,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   // Two limits: 20 calls a minute per client IP, so one client can't use up the rest, and 60 a minute
-  // overall (at most 86k a day), which keeps the load on Prisjakt and PriceRunner polite. Rejected and
+  // overall (at most 86k a day), which keeps the load on Prisjakt polite. Rejected and
   // 404 requests still count against the account's daily Workers quota.
   "ratelimits": [
     { "name": "LIMITER", "namespace_id": "5813", "simple": { "limit": 60, "period": 60 } },

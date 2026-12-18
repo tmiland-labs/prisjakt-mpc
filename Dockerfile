@@ -15,7 +15,7 @@ RUN npm run build:stdio
 FROM node:22-alpine@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202
 LABEL io.modelcontextprotocol.server.name="io.github.idoo/billigast-mcp"
 LABEL org.opencontainers.image.source="https://github.com/idoo/billigast-mcp"
-LABEL org.opencontainers.image.description="Read-only MCP server comparing Prisjakt and PriceRunner prices (stdio)"
+LABEL org.opencontainers.image.description="Read-only MCP server querying Prisjakt.no prices (stdio)"
 LABEL org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 COPY --from=build /src/dist/billigast-mcp.js /app/billigast-mcp.js

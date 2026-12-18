@@ -1,9 +1,8 @@
-// Cross-site merging: ties a Prisjakt listing to its PriceRunner counterpart (by GTIN ties the caller found, else
-// matchProducts), merges search lists (mergeHits) and store offers (mergeOffers), and builds the keys compare takes.
+// Single-site processing for Prisjakt: merges search lists (mergeHits) and store offers (mergeOffers), and builds the keys compare takes.
 
 import type { MatchKind, MergedOffer, MergedProduct, Offer, PriceHistory, ProductHit, SourceId, SourceListing } from "./types.js";
 
-export const SOURCE_IDS: readonly SourceId[] = ["prisjakt", "pricerunner"];
+export const SOURCE_IDS: readonly SourceId[] = ["prisjakt"];
 
 // ---- Name analysis ----
 
@@ -67,7 +66,7 @@ const NOT_SHADE = new Set("ambiance ambience color colour farg warm cool dayligh
 
 /**
  * A colour written as one word with what precedes it: a shade (jetblack = black), another colour (blueblack =
- * blue + black) or a variant word PriceRunner glues on (Ultrasvart = Ultra, black). Only those three kinds of
+ * blue + black) or a variant word glued on (Ultrasvart = Ultra, black). Only those three kinds of
  * prefix: paperwhite, evergreen and bluetooth are not colours.
  */
 function gluedColour(token: string): { variant: string | null; colours: string[] } | null {
@@ -92,7 +91,7 @@ const CODE_TOKEN = /^[a-z]+\d[a-z0-9]*$/;
 const DOTTED_CODE_TOKEN = /^[a-z]+\d[a-z0-9]*(?:\.[a-z0-9]+)+$/;
 /** Accessory-looking category names (Swedish): "Tillbehör för hörlurar", "Skärmskydd", "Datorväskor". */
 const ACCESSORY_CATEGORY = /tillbehor|skydd|skal|fodral|vask|kabel|laddare/;
-/** Phones: Prisjakt names their RAM and network ("12GB RAM", "5G"), PriceRunner mostly doesn't, so those are compared softly. */
+/** Phones: Prisjakt names their RAM and network ("12GB RAM", "5G"), so those are compared softly. */
 const PHONE_CATEGORY = /mobil|telefon|phone/;
 const PHONE_NAME = /\b(?:iphone|pixel \d|galaxy (?:[asmz]\d|z |note)|xperia|oneplus|redmi|fairphone)/;
 
@@ -141,7 +140,7 @@ function normalize(name: string): string {
     // Logitech's "Bluetooth Edition" (MX Master 3S, MX Keys) ships without the USB receiver: another product than the
     // plain model. Plain "Bluetooth" stays filler (speakers, headphones).
     .replace(/\bbluetooth\s+edition\b/g, " btedition ")
-    // Cellular models: Prisjakt says 4G, PriceRunner "GPS + Cellular", tablets "Wi-Fi + Cellular".
+    // Cellular models: Prisjakt says 4G, tablets say "Wi-Fi + Cellular".
     .replace(/\b(?:gps|wi-?fi)\s*(?:\+|plus|och|and|&)?\s*(?:cellular|lte|[45]g)\b/g, " cellular ")
     // A watch's case material is the product, "Case" and the band size are wording (Aluminium Case with Sport Band M/L).
     .replace(/\b(aluminium|aluminum|titanium|titan|steel)\s+case\b/g, " $1 ")
@@ -179,7 +178,7 @@ function normalize(name: string): string {
 /**
  * Whether a listing fits the query (folded the same way as for matching): its name must contain every
  * model-code or number word of the query, and its name or category one of the query's other words if it
- * has any. PriceRunner answers a query it can't match with unrelated popular products (same brand, other
+ * has any. The site answers a query it can't match with unrelated popular products (same brand, other
  * model); this drops them. The category counts because names rarely state it: "kaffemaskin" finds
  * "De'Longhi Magnifica S" in Kaffemaskiner.
  */
@@ -293,7 +292,7 @@ function features(name: string, brand: Set<string>, phone: boolean): Features {
       }
     }
   }
-  // PriceRunner names a colour the way the maker markets it: "Silver Shadow", "Black Eclipse", "Whitestone/Tidal
+  // Some listings name a colour the way the maker markets it: "Silver Shadow", "Black Eclipse", "Whitestone/Tidal
   // Blue", "Aqua/Black". Unknown words right after a colour word (up to two) or joined to one by "/" are kept as
   // possible parts of the colour name; matchNames ignores them when the other name lacks them. A word before a
   // colour is not: it names the product as often as the shade ("Earbuds White Smoke", "Era 100 SL Svart", "Tray
@@ -349,10 +348,10 @@ function brandsAgree(a: ProductHit, b: ProductHit): boolean {
 }
 
 const MIN_WORD_OVERLAP = 0.75;
-/** Lowest new prices further apart than this are not the same product, even under one model code (a site may list a single dear store). */
+/** Lowest new prices further apart than this are not the same product, even under one model code (a listing may be a single dear store). */
 const MAX_PRICE_RATIO = 4;
 /**
- * The limit when no full model code ties the names. Of 70 priced two-site rows over 48 searches 67 were within
+ * The limit when no full model code ties the names. Of 70 priced rows over 48 searches 67 were within
  * 2x; the two code-less rows above it paired different products (a mouse with its Bluetooth edition, two
  * capsule machines of one line).
  */
@@ -416,7 +415,7 @@ function matchNames(a: ProductHit, b: ProductHit, anyColour: boolean): MatchKind
   }
   if (!sameSet(fa.hard, fb.hard) || !sameSet(fa.variant, fb.variant) || !sameSet(fa.accessory, fb.accessory)) return null;
   // Storage (the largest capacity) must agree. Memory too, except on phones where only both naming it counts
-  // (Prisjakt lists phone RAM, PriceRunner rarely); a laptop named without its RAM could be any configuration.
+  // (Prisjakt lists phone RAM); a laptop named without its RAM could be any configuration.
   if (fa.capacity.size !== 0 || fb.capacity.size !== 0) {
     if (Math.max(...fa.capacity) !== Math.max(...fb.capacity)) return null;
     if ((phone ? fa.capacity.size > 1 && fb.capacity.size > 1 : true) && !sameSet(fa.capacity, fb.capacity)) return null;
@@ -440,27 +439,23 @@ function matchNames(a: ProductHit, b: ProductHit, anyColour: boolean): MatchKind
 
 // ---- Keys ----
 
-/** "prisjakt:123+pricerunner:456" from site ids (Prisjakt first). */
+/** "prisjakt:123" from site ids. */
 export function keyOf(ids: Partial<Record<SourceId, string>>): string {
   return SOURCE_IDS.filter((source) => ids[source]).map((source) => `${source}:${ids[source]}`).join("+");
 }
 
-const KEY_PART = /^(prisjakt|pricerunner):(\d+(?:-\d+)?)$/;
+const KEY_PART = /^prisjakt:(\d+(?:-\d+)?)$/;
 
 /** Site ids from a key, or null when the string is not a key. */
 export function parseKey(key: string): Partial<Record<SourceId, string>> | null {
-  const ids: Partial<Record<SourceId, string>> = {};
-  for (const part of key.trim().split("+")) {
-    const match = KEY_PART.exec(part.trim());
-    if (!match || ids[match[1] as SourceId]) return null;
-    ids[match[1] as SourceId] = match[2];
-  }
-  return Object.keys(ids).length ? ids : null;
+  const match = KEY_PART.exec(key.trim());
+  if (!match) return null;
+  return { prisjakt: match[1] };
 }
 
 // ---- Products ----
 
-/** One MergedProduct from one listing per site; the first given leads for name, image and category. */
+/** One MergedProduct from listings (normally one); the first given leads for name, image and category. */
 export function mergedProduct(hits: ProductHit[], match: MatchKind): MergedProduct {
   const [lead] = hits;
   const pick = <T>(get: (hit: ProductHit) => T | null): T | null => hits.map(get).find((value) => value !== null) ?? null;
@@ -485,85 +480,17 @@ export function mergedProduct(hits: ProductHit[], match: MatchKind): MergedProdu
 }
 
 export interface MergeOptions {
-  /** The query searched for: when it names a colour, a PriceRunner listing in that colour is preferred as the counterpart. */
+  /** The query searched for. */
   query?: string;
-  /** Listings known to be the same product by GTIN, as each site's ProductHit.id. They pair before name matching and get match "gtin". */
-  ties?: { prisjakt: string; pricerunner: string }[];
 }
 
 /**
- * Merges each site's search hits into one list. A Prisjakt listing pairs with one PriceRunner listing:
- * first the GTIN ties in `options.ties` (match "gtin"), then what matchProducts ties among the rest
- * (match "name"). PriceRunner's other colours of a paired product fold into the pair instead of
- * getting rows: Prisjakt's listing covers every colour, so the fair PriceRunner side is its cheapest
- * colour (or the colour the query names), and four colour rows of one phone push other models off an
- * 8-row page. Ordered by best position in either list, counting folded listings; at equal position a
- * two-site product goes first.
+ * Processes search hits from the single source (Prisjakt). Each hit becomes its own MergedProduct row.
+ * Hits are ordered by their original position in the search results.
  */
-export function mergeHits(lists: Partial<Record<SourceId, ProductHit[]>>, options: MergeOptions = {}): MergedProduct[] {
-  const pj = lists.prisjakt ?? [];
-  const pr = lists.pricerunner ?? [];
-  const pairOfPj = new Map<number, { j: number; kind: Exclude<MatchKind, null> }>();
-  const usedPr = new Set<number>();
-  for (const tie of options.ties ?? []) {
-    const i = pj.findIndex((hit) => hit.id === tie.prisjakt);
-    const j = pr.findIndex((hit) => hit.id === tie.pricerunner);
-    if (i === -1 || j === -1 || pairOfPj.has(i) || usedPr.has(j)) continue;
-    pairOfPj.set(i, { j, kind: "gtin" });
-    usedPr.add(j);
-  }
-
-  const pairs: { i: number; j: number; kind: Exclude<MatchKind, null> }[] = [];
-  pj.forEach((a, i) => {
-    if (pairOfPj.has(i)) return;
-    pr.forEach((b, j) => {
-      if (usedPr.has(j)) return;
-      const kind = matchProducts(a, b);
-      if (kind) pairs.push({ i, j, kind });
-    });
-  });
-  pairs.sort((x, y) => x.i + x.j - (y.i + y.j) || x.i - y.i);
-  for (const { i, j, kind } of pairs) {
-    if (pairOfPj.has(i) || usedPr.has(j)) continue;
-    pairOfPj.set(i, { j, kind });
-    usedPr.add(j);
-  }
-
-  // PriceRunner lists each colour of a model, Prisjakt names it once: a left-over PriceRunner listing that matches
-  // the Prisjakt side, or is the paired PriceRunner listing in another colour, joins that pair's group. The second
-  // way also needs the Prisjakt side to agree apart from colour: a PriceRunner name without the model code
-  // ("De'Longhi Magnifica Evo") would otherwise gather every coded model of the line (ECAM290.61.B, ECAM290.81.TB).
-  const group = new Map([...pairOfPj].map(([i, { j }]) => [i, [j]]));
-  pr.forEach((b, k) => {
-    if (usedPr.has(k)) return;
-    const owner = [...pairOfPj].find(([i, { j }]) => matchProducts(pj[i], b) || (matchNames(pr[j], b, true) && matchNames(pj[i], b, true)));
-    if (!owner) return;
-    group.get(owner[0])?.push(k);
-    usedPr.add(k);
-  });
-
-  const wanted = options.query ? features(options.query, new Set(), false).colour : new Set<string>();
-  const rows: { rank: number; both: boolean; order: number; product: MergedProduct }[] = [];
-  pj.forEach((a, i) => {
-    const pair = pairOfPj.get(i);
-    if (!pair) {
-      rows.push({ rank: i, both: false, order: rows.length, product: mergedProduct([a], null) });
-      return;
-    }
-    const members = group.get(i) ?? [pair.j];
-    // The colour the query asks for when PriceRunner lists it, else the cheapest colour (the first paired on equal or unknown price).
-    const inColour = members.filter((k) => [...features(pr[k].name, new Set(), false).colour].some((colour) => wanted.has(colour)));
-    const pool = inColour.length ? inColour : members;
-    const counterpart = pool.reduce((best, k) => {
-      const [price, bestPrice] = [pr[k].lowest_price, pr[best].lowest_price];
-      return price !== null && (bestPrice === null || price < bestPrice) ? k : best;
-    });
-    rows.push({ rank: Math.min(i, ...members), both: true, order: rows.length, product: mergedProduct([a, pr[counterpart]], pair.kind) });
-  });
-  pr.forEach((b, j) => {
-    if (!usedPr.has(j)) rows.push({ rank: j, both: false, order: rows.length, product: mergedProduct([b], null) });
-  });
-  return rows.sort((x, y) => x.rank - y.rank || Number(y.both) - Number(x.both) || x.order - y.order).map((row) => row.product);
+export function mergeHits(lists: Partial<Record<SourceId, ProductHit[]>>, _options: MergeOptions = {}): MergedProduct[] {
+  const hits = lists.prisjakt ?? [];
+  return hits.map((hit) => mergedProduct([hit], null));
 }
 
 // ---- Offers ----
