@@ -1,6 +1,6 @@
 // Shared shapes. Sources (src/sources/*) return ProductHit / ProductDetail; tools (src/tools.ts)
 // merge them into SearchResult / CompareResult, which are also the widget's structuredContent.
-// All prices are SEK including VAT, as plain numbers.
+// All prices are NOK (Norwegian Krone) including VAT, as plain numbers.
 
 export type SourceId = "prisjakt";
 

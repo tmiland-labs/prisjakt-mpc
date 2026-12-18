@@ -642,7 +642,7 @@ span.lnk, span.st { color: var(--muted); }
       offers.forEach((o, i) => tbl.append(offerRow(o, i === 0)));
       app.append(tbl);
     }
-    app.append(el("div", "foot", "Prices in SEK incl. VAT. Total includes shipping where the site reports it. Links go via " + SITE_ORDER.filter((s) => p.sources && p.sources[s]).map(siteLabel).join(" and ") + "."));
+    app.append(el("div", "foot", "Prices in NOK (Norwegian Krone) incl. VAT. Total includes shipping where the site reports it. Links go via " + SITE_ORDER.filter((s) => p.sources && p.sources[s]).map(siteLabel).join(" and ") + "."));
   }
 
   function show(sc) {

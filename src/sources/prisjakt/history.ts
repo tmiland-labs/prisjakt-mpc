@@ -68,7 +68,7 @@ export async function priceHistory(productId: number): Promise<PriceHistory | nu
   const items = body?.priceHistory?.historyItems;
   if (!Array.isArray(items) || items.length === 0) return null;
 
-  // One change point per local day (the last one that day wins), prices in SEK. A second-hand item
+  // One change point per local day (the last one that day wins), prices in NOK. A second-hand item
   // is skipped: the new price before it is the best known new price until the next change point.
   const changes = new Map<number, number>();
   for (const item of items) {

@@ -7,7 +7,7 @@ import { LANGUAGE_ERROR, NON_LATIN_LETTER, normalizeTyreSizes, stripIntentWords 
 import type { CompareResult, MatchKind, MergedOffer, ProductDetail, ProductHit, SearchOptions, SearchResult, Source, SourceFailure, SourceId } from "./types.js";
 import { WIDGET_TOOL_META } from "./widget/index.js";
 
-export const INSTRUCTIONS = `Finds a product cheaper by checking Prisjakt.no, Sweden's price comparison site. Flow: search → compare with a product's key for every store's price; compare also takes a Prisjakt product URL or a plain product name directly (a name must carry the product's model numbers, else compare reports not found rather than guess). Prices are SEK incl. VAT; shipping only where the site reports it. Prisjakt adds price history. Links go via the comparison site. Read-only.
+export const INSTRUCTIONS = `Finds a product cheaper by checking Prisjakt.no, the Norwegian variant of the Swedish price comparison site. Flow: search → compare with a product's key for every store's price; compare also takes a Prisjakt product URL or a plain product name directly (a name must carry the product's model numbers, else compare reports not found rather than guess). Prices are NOK (Norwegian Krone) incl. VAT; shipping only where the site reports it. Prisjakt adds price history. Links go via the comparison site. Read-only.
 search returns products from Prisjakt.no. sources shows the site's lowest new price, lowest used/refurbished price and offer count, cheapest the lower new price. Used and refurbished prices never count as a lowest or cheapest price. Variants such as 128 vs 256 GB or Pro vs non-Pro stay separate products.
 compare returns new offers only unless include_used (cheapest_secondhand is reported regardless), sold-out offers last; each row's price, shipping, total and url belong to one offer. cheapest and cheapest_secondhand skip sold-out offers (their prices are often stale) unless nothing else is listed, cheapest_in_stock is reported in stock. Also includes price history and a verdict comparing the current price with it. Errors lists failures.
 Query rules for search (and plain names given to compare): Swedish or English only, category words from other languages translated into Swedish (robot-pylesos → robotdammsugare, stiralna machine → tvättmaskin); brand + model + the spec that matters (128gb, 55 tum, 205/55 r16), colours in Swedish; no intent words (billigast, cheapest, köpa, pris, besta, deal, rea, begagnad, ny); price limits in min_price/max_price, never in the query; one product or category per query.
@@ -186,8 +186,8 @@ export function registerTools(server: McpServer) {
           .describe(
             "Product or category in Swedish or English, e.g. 'robotdammsugare roborock', 'tvättmaskin bosch', 'iphone 16 128gb', 'dubbdäck 205/55 r16'. Translate category words from other languages into Swedish (наушники → hörlurar). Brand + model + the spec that matters (128gb, 55 tum, 205/55 r16); colours in Swedish (svart, vit). No intent words: billig/billigast/cheapest, köpa/buy, pris/price, bästa/best, deal/rea, begagnad/used, ny/new. Price limits go in min_price/max_price, not here. One product or category per query.",
           ),
-        min_price: z.number().min(0).optional().describe("Lowest price, SEK incl. VAT, e.g. 500 for 'över 500 kr'."),
-        max_price: z.number().min(0).optional().describe("Highest price, SEK incl. VAT, e.g. 1000 for 'under 1000 kr'."),
+        min_price: z.number().min(0).optional().describe("Lowest price, NOK (Norwegian Krone) incl. VAT, e.g. 500 for 'över 500 kr'."),
+        max_price: z.number().min(0).optional().describe("Highest price, NOK (Norwegian Krone) incl. VAT, e.g. 1000 for 'under 1000 kr'."),
         limit: z.number().int().min(1).max(20).default(8).describe("Products to return, 1-20, default 8."),
         sources: z
           .array(z.enum(["prisjakt"]))

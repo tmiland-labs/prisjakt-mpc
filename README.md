@@ -1,6 +1,6 @@
 # Prisjakt MCP
 
-This MCP server queries **Prisjakt.no** (Norwegian locale of the Swedish price comparison site) to find where products are cheapest. Prices come in SEK including VAT, and the site provides price history showing how prices move over time.
+This MCP server queries **Prisjakt.no** (Norwegian locale of the Swedish price comparison site) to find where products are cheapest. Prices come in NOK (Norwegian Krone) including VAT, and the site provides price history showing how prices move over time.
 
 Read-only. No accounts or API keys required.
 

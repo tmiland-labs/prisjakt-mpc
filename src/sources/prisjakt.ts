@@ -154,7 +154,7 @@ function toHit(product: GqlProduct, card?: Card): ProductHit {
 
 function toOffer(row: OfferRow, productUrl: string): Offer | null {
   const price = row.price?.amount;
-  if (typeof price !== "number" || row.price?.currency !== "SEK") return null;
+  if (typeof price !== "number" || row.price?.currency !== "NOK") return null;
   const cheapest = row.shipping?.cheapest;
   const shipping = typeof cheapest?.price?.amount === "number" ? cheapest.price.amount : null;
   const stock = row.stockStatus ? STOCK[row.stockStatus] : undefined;
