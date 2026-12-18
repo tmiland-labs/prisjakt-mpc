@@ -10,9 +10,9 @@ services:
     labels:
       - com.centurylinklabs.watchtower.enable=false
     ports:
-      - "192.168.1.9:8002:8002"
+      - "192.168.1.9:8004:8004"
     environment:
-      - PORT=8002
+      - PORT=8004
       - MCP_PATH_TOKEN=prisjakt-no-price-check
     networks:
       - mcp-network
