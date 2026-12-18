@@ -1,0 +1,23 @@
+# HTTP MCP server for Prisjakt price comparison
+# Build: docker build -f Dockerfile.http -t prisjakt-mcp:http .
+# Run: docker run -d --name prisjakt-mcp -p 192.168.1.9:8002:8002 \
+#        -e PORT=8002 -e MCP_PATH_TOKEN=your-token prisjakt-mcp:http
+
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build:http
+
+FROM node:22-alpine
+LABEL io.modelcontextprotocol.server.name="local.prinjakt-mcp-http"
+LABEL org.opencontainers.image.source="https://github.com/tmiland-labs/prisjakt-mpc"
+LABEL org.opencontainers.image.description="HTTP MCP server querying Prisjakt.no prices"
+LABEL org.opencontainers.image.licenses="MIT"
+WORKDIR /app
+COPY --from=build /src/dist/http-server.js /app/http-server.js
+USER node
+EXPOSE 8002
+ENTRYPOINT ["node", "/app/http-server.js"]
