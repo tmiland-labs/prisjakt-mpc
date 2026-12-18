@@ -1,0 +1,17 @@
+[Unit]
+Description=Prisjakt MCP Server (prisjakt.no price comparison)
+After=network.target
+
+[Service]
+Type=exec
+User=tommy
+WorkingDirectory=/home/tommy/.github/prisjakt-mpc
+ExecStart=/usr/bin/node /home/tommy/.github/prisjakt-mpc/dist/billigast-mcp.js
+Restart=on-failure
+RestartSec=10
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

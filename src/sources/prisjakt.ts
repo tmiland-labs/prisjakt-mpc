@@ -1,4 +1,4 @@
-// Prisjakt (prisjakt.nu). Search: GraphQL searchV3 (the site's relevance ranking and price filter)
+// Prisjakt (prisjakt.no). Search: GraphQL searchV3 (the site's relevance ranking and price filter)
 // enriched with product(id) per hit for brand, image, rating and GTIN. Product: GraphQL product, the
 // offer list (GET /api/offer-list/{id}) and price history (POST /api/price-history).
 
@@ -265,7 +265,7 @@ export const prisjakt: Source = {
     } catch {
       return null;
     }
-    if (!/(^|\.)prisjakt\.nu$/i.test(parsed.hostname)) return null;
+    if (!/(^|\.)prisjakt\.no$/i.test(parsed.hostname)) return null;
     // /produkt.php?p=123 and /product.php?p=123 (extra variant params like &a-116257=White are fine).
     if (/^\/(produkt|product)\.php$/i.test(parsed.pathname)) {
       const p = parsed.searchParams.get("p");
